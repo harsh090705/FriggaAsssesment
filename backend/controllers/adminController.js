@@ -1,4 +1,4 @@
-
+const mongoose = require("mongoose");
 const User = require("../models/User");
 
 // Get all pending employee registrations
@@ -111,8 +111,53 @@ const getAllEmployees = async (req, res) => {
 };
 
 
+const getEmployeeById = async (req, res) => {
+    try {
+        const { employeeId } = req.params;
+
+        // Validate MongoDB ObjectId
+        if (!mongoose.isValidObjectId(employeeId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid employee ID"
+            });
+        }
+
+        // Find employee by MongoDB ID
+        const employee = await User.findOne({
+            _id: employeeId,
+            role: "employee"
+        })
+            .select("-password")
+            .populate("department", "departmentName departmentCode");
+
+        if (!employee) {
+            return res.status(404).json({
+                success: false,
+                message: "Employee not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            employee
+        });
+
+    } catch (error) {
+        console.error("Fetch employee details error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve employee details"
+        });
+    }
+};
+
+
+
 module.exports = {
     getPendingEmployees,
     updatePendingEmployeeStatus,
-    getAllEmployees
+    getAllEmployees,
+    getEmployeeById
 };
