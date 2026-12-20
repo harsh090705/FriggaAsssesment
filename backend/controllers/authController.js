@@ -177,8 +177,95 @@ const getMe = async (req, res) => {
     });
 };
 
+
+ // Initial Admin Bootstrap
+const bootstrapAdmin = async (req, res) => {
+    try {
+        const {
+            fullName,
+            employeeId,
+            email,
+            phone,
+            password,
+            bootstrapSecret
+        } = req.body;
+
+        // Verify bootstrap secret
+        if (
+            !process.env.ADMIN_BOOTSTRAP_SECRET ||
+            bootstrapSecret !== process.env.ADMIN_BOOTSTRAP_SECRET
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "Invalid bootstrap secret"
+            });
+        }
+
+        // Check whether an Admin already exists
+        const existingAdmin = await User.findOne({
+            role: "admin"
+        });
+
+        if (existingAdmin) {
+            return res.status(409).json({
+                success: false,
+                message: "An Admin account already exists"
+            });
+        }
+
+        // Validate required fields
+        if (!fullName || !employeeId || !email ||
+            !phone || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required"
+            });
+        }
+
+        if (password.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must contain at least 8 characters"
+            });
+        }
+
+        // Create initial Admin
+        const admin = await User.create({
+            fullName,
+            employeeId,
+            email,
+            phone,
+            password,
+            role: "admin",
+            accountStatus: "active"
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Initial Admin created successfully",
+            admin: {
+                id: admin._id,
+                fullName: admin.fullName,
+                email: admin.email,
+                role: admin.role
+            }
+        });
+
+    } catch (error) {
+        console.error("Admin bootstrap error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Admin creation failed"
+        });
+    }
+};
+
+
 module.exports = {
     registerUser,
     loginUser,
-    getMe
+    getMe,
+    bootstrapAdmin
 };
+
