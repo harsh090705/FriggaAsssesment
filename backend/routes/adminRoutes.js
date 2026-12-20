@@ -8,7 +8,8 @@ const {
     getPendingEmployees,
     updatePendingEmployeeStatus,
     getAllEmployees,
-    getEmployeeById
+    getEmployeeById,
+    updateEmployee
 } = require("../controllers/adminController");
 
 // Import authentication middleware
@@ -47,5 +48,11 @@ router.get(
     authorize("admin"),
     getEmployeeById
 );
-
+// Admin-only: Update employee details
+router.put(
+    "/employees/:employeeId",
+    protect,
+    authorize("admin"),
+    updateEmployee
+);
 module.exports = router;

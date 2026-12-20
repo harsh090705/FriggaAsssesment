@@ -153,11 +153,93 @@ const getEmployeeById = async (req, res) => {
     }
 };
 
+const updateEmployee = async (req, res) => {
+    try {
+        const { employeeId } = req.params;
 
+        // Validate MongoDB ID
+        if (!mongoose.isValidObjectId(employeeId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid employee ID"
+            });
+        }
+
+        // Allowed fields for updating employee
+        const allowedFields = [
+            "fullName",
+            "email",
+            "phone",
+            "department",
+            "designation",
+            "dateOfJoining",
+            "monthlySalary"
+        ];
+
+        const updates = {};
+
+        for (const field of allowedFields) {
+            if (req.body[field] !== undefined) {
+                updates[field] = req.body[field];
+            }
+        }
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "No valid fields provided"
+            });
+        }
+
+        // Find and update employee
+        const employee = await User.findOneAndUpdate(
+            {
+                _id: employeeId,
+                role: "employee"
+            },
+            { $set: updates },
+            {
+                new: true,
+                runValidators: true
+            }
+        )
+            .select("-password")
+            .populate("department", "departmentName departmentCode");
+
+        if (!employee) {
+            return res.status(404).json({
+                success: false,
+                message: "Employee not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Employee details updated successfully",
+            employee
+        });
+
+    } catch (error) {
+        console.error("Update employee error:", error);
+
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "Duplicate employee information"
+            });
+        }
+
+        return res.status(400).json({
+            success: false,
+            message: "Failed to update employee details"
+        });
+    }
+};
 
 module.exports = {
     getPendingEmployees,
     updatePendingEmployeeStatus,
     getAllEmployees,
-    getEmployeeById
+    getEmployeeById,
+    updateEmployee
 };
