@@ -83,7 +83,36 @@ const updatePendingEmployeeStatus = async (req, res) => {
     }
 };
 
+
+// Get all employees
+const getAllEmployees = async (req, res) => {
+    try {
+        const employees = await User.find({
+            role: "employee"
+        })
+            .select("-password")
+            .populate("department", "departmentName departmentCode")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            count: employees.length,
+            employees
+        });
+
+    } catch (error) {
+        console.error("Fetch all employees error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve employees"
+        });
+    }
+};
+
+
 module.exports = {
     getPendingEmployees,
-    updatePendingEmployeeStatus
+    updatePendingEmployeeStatus,
+    getAllEmployees
 };

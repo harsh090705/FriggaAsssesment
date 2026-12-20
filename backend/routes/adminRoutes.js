@@ -6,7 +6,8 @@ const router = express.Router();
 // Import controller
 const {
     getPendingEmployees,
-    updatePendingEmployeeStatus
+    updatePendingEmployeeStatus,
+    getAllEmployees
 } = require("../controllers/adminController");
 
 // Import authentication middleware
@@ -29,6 +30,13 @@ router.patch(
     protect,
     authorize("admin"),
     updatePendingEmployeeStatus
+);
+// Admin-only: Get all employees
+router.get(
+    "/employees",
+    protect,
+    authorize("admin"),
+    getAllEmployees
 );
 
 module.exports = router;
