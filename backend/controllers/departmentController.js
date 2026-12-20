@@ -56,6 +56,33 @@ const createDepartment = async (req, res) => {
     }
 };
 
+
+ // Get All Departments
+const getAllDepartments = async (req, res) => {
+    try {
+        const departments = await Department.find()
+            .populate("manager", "fullName employeeId email")
+            .populate("actingManager", "fullName employeeId email")
+            .sort({ departmentName: 1 });
+
+        return res.status(200).json({
+            success: true,
+            count: departments.length,
+            departments
+        });
+
+    } catch (error) {
+        console.error("Fetch departments error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve departments"
+        });
+    }
+};
+
+
 module.exports = {
-    createDepartment
+    createDepartment,
+    getAllDepartments
 };
