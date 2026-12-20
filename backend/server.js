@@ -3,6 +3,8 @@ const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 
+const connectDB = require("./config/db");
+
 const app = express();
 
 // Middleware
@@ -21,10 +23,15 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-// Start server
-const PORT = process.env.PORT || 5000;
+// Start server after MongoDB connects
+const startServer = async () => {
+    await connectDB();
 
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-});
+    const PORT = process.env.PORT || 5000;
 
+    app.listen(PORT, () => {
+        console.log(`Server running on http://localhost:${PORT}`);
+    });
+};
+
+startServer();
