@@ -1,5 +1,6 @@
 const authRoutes = require("./routes/authRoutes");
 const departmentRoutes = require("./routes/departmentRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
@@ -18,6 +19,7 @@ app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/departments", departmentRoutes);
+app.use("/api/admin", adminRoutes);
 
 // Test API
 app.get("/", (req, res) => {
